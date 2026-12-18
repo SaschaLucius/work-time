@@ -7,6 +7,8 @@
     <string name="target_notification_channel">Arbeitszeit-Ziel</string>
     <string name="target_notification_title">Tagesziel erreicht</string>
     <string name="target_notification_text">Deine geplante Arbeitszeit ist erreicht.</string>
+    <string name="target_notification_title_early">Tagesziel fast erreicht</string>
+    <string name="target_notification_text_early">Du bist in ca. %1$d Min. fertig.</string>
     <string name="weekly_target_notification_title">Wochenziel erreicht</string>
     <string name="weekly_target_notification_text">Du hast dein Wochenziel von %1$s erreicht.</string>
 </resources>

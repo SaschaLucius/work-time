@@ -67,6 +67,14 @@ class TargetNotificationReceiver : BroadcastReceiver() {
         val weeklyReached =
             settings.lastWeeklyNotification != WorkSessionStore.weekId(today) &&
                 completedWeekMinutes + netMinutes >= weeklyTargetMinutes
+        // Reale Minuten bis zum Tagesziel inkl. Pausen; 0, wenn es schon erreicht ist.
+        val remainingMinutes = (
+            WorkTimeCalculator.grossMinutesToReachNetTarget(
+                settings.dailyTargetMinutes,
+                settings.breakConfig
+            ) - grossMinutes
+            ).coerceAtLeast(0)
+        val earlyDaily = !weeklyReached && remainingMinutes > 0
         if (!dailyReached && !weeklyReached) {
             scheduleTargetNotification(
                 context,
@@ -106,18 +114,24 @@ class TargetNotificationReceiver : BroadcastReceiver() {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(
                 context.getString(
-                    if (weeklyReached) R.string.weekly_target_notification_title
-                    else R.string.target_notification_title
+                    when {
+                        weeklyReached -> R.string.weekly_target_notification_title
+                        earlyDaily -> R.string.target_notification_title_early
+                        else -> R.string.target_notification_title
+                    }
                 )
             )
             .setContentText(
-                if (weeklyReached) {
-                    context.getString(
+                when {
+                    weeklyReached -> context.getString(
                         R.string.weekly_target_notification_text,
                         WorkTimeCalculator.formatDuration(weeklyTargetMinutes)
                     )
-                } else {
-                    context.getString(R.string.target_notification_text)
+                    earlyDaily -> context.getString(
+                        R.string.target_notification_text_early,
+                        remainingMinutes
+                    )
+                    else -> context.getString(R.string.target_notification_text)
                 }
             )
             .setContentIntent(openAppIntent)
